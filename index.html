@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <title>Shop</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -481,7 +481,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .ienm2{height:auto;min-height:54px;resize:none;line-height:1.35;padding-top:8px;padding-bottom:8px}.iewho{display:flex;gap:8px;margin:6px 0 12px}
 .sqrow{display:flex;gap:8px;align-items:center}.sqrow .sadd{flex:1;min-width:0}.sqrow>.pill{height:48px}.sadd input{min-width:0}.sadd .pill{flex:none;white-space:nowrap}
 .spn,.shop section.spn,.shop details.spn{border-radius:20px;padding:12px 12px 14px;margin-top:12px!important}.spn .ssh{margin-top:0}
-.sp-need{background:#f7c3c9}.sp-rec{background:#fbe9c6}.sp-cmy,.sp-c0,.sp-c1,.sp-c2,.sp-c3{background:#cfe9ec}.sp-arc{background:#ececf0}
+.sp-need{background:#f7c3c9cc}.sp-rec{background:#fbe9c6}.sp-cmy,.sp-c0,.sp-c1,.sp-c2,.sp-c3{background:#cfe9ec}.sp-arc{background:#ececf0}
 .spn .stile,.spn .stile.need,.spn .stile.done,.spn .stile.on{background:#fff}
 .sgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:10px!important}
 .stile .sem{width:48px;height:48px}.stile .si{width:46px;height:46px}
@@ -503,6 +503,8 @@ input::-webkit-date-and-time-value{text-align:left}
 .stile.on{background:#fde3e6;border-color:#e88a96}
 .stile.done{background:#fff7ea;border-color:#c9bfa8;color:#6b6f88}
 .stile.pop{transform:scale(.6);opacity:0}
+.iebox{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}.iebox>.jp{display:block;white-space:normal;line-height:1.5}.iebox .iepz{grid-template-columns:minmax(0,1fr) auto}.iebox .iepz input{min-width:0;margin:0}
+.shead .slsel .pill,.shead .sqrow>.pill,.shead .sadd{height:40px}
 .stile{aspect-ratio:auto!important;align-content:start;padding:14px 6px 8px!important}
 .sempty{margin:0;color:var(--muted);font-size:13px;font-weight:700}
 @media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}.dp{position:static}}
@@ -1252,10 +1254,10 @@ function renderShop(){
  <div class="sqrow"><label class="sadd">${ico('search')}<input id="sQ" placeholder="探す" value="${esc(q)}" autocomplete="off" enterkeyhint="done"></label><button class="pill pri" data-snew>${ico('plus')}追加</button><button class="pill${S.ssel?' pri':''}" data-ssel>${S.ssel?'やめる':'選択'}</button></div></div>
  <section class="spn sp-need"><div class="ssh"><b>買うもの</b><span class="jp">${need.length}件 ・ 買ったらタップで消す。長押しでメモ</span></div>
  ${need.length?`<div class="sgrid">${need.map(x=>stile(x.name,x.em,'need',`data-sbuy="${esc(x.id)}"`,x.note,x.tag)).join('')}</div>`:`<p class="sempty">買うものはありません。下から選ぶと追加されます</p>`}</section>
- ${done.length?`<section class="srec spn sp-rec"${q?' hidden':''}><div class="ssh"><b>最近買ったもの</b><span class="jp">タップでもう一度</span></div><div class="sgrid">${done.filter(x=>!act.has(x.key)).map(x=>stile(x.name,x.em,'done',`data-sadd="${esc(x.name)}" data-em="${esc(x.em)}"`)).join('')}</div></section>`:''}
+ ${done.length?`<section class="srec spn sp-rec"${q?' hidden':''}><div class="ssh"><b>最近買ったもの</b><span class="jp">タップでもう一度</span></div><div class="sgrid">${done.filter(x=>!act.has(x.key)).map(x=>stile(x.name,x.em,'done',`data-sadd="${esc(x.name)}" data-em="${esc(x.em)}" data-srec="${esc(x.id)}"`)).join('')}</div></section>`:''}
  ${cats.map(([c,a],ci)=>`<section class="scg spn sp-c${c==='マイアイテム'?'my':ci%4}"><div class="ssh"><b>${esc(c)}</b></div><div class="sgrid">${a.map(([n,e])=>stile(n,e,act.has(skey(n))?'on':'',`data-sadd="${esc(n)}" data-em="${esc(e)}"`)).join('')}</div></section>`).join('')}
  ${arc.length?`<details class="sarc spn sp-arc"><summary><b>アーカイブ</b><span class="jp">${arc.length}件 ・ タップで戻す</span></summary><div class="sgrid">${arc.map(([n,e])=>stile(n,e,'arc',`data-sunarc="${esc(n)}"`)).join('')}</div></details>`:''}
- <p class="shint">長押しでアイコン・写真・名前の変更やアーカイブができます</p>
+ <p class="shint">長押しで編集やアーカイブができます</p>
  ${S.ssel?`<div class="sselbar"><b>${S.ssel.size}件を選択中</b><span class="jp">リストへ入れる・移動</span><div class="sselb"><button class="pill" data-sput="all">すべて</button>${lists.map(l=>`<button class="pill" data-sput="${esc(l.id)}">${esc(l.name)}</button>`).join('')}</div><div class="sselb"><button class="pill" data-sarcsel>アーカイブ</button><button class="pill" data-ssel>やめる</button></div></div>`:''}
  </div>`;
 }
@@ -1280,19 +1282,20 @@ let IE=null;
 function itemEdit(name,isNew){const cu=Object.values(S.scats).find(x=>x.name===name),def=!!DEFN[name];const o=sx(name)||{};
  IE={pz:o.pz||1,name,isNew,cu,def,ic:o.ic||(cu&&SI_OK(cu.em)?cu.em:'')||DEFN[name]||'',photo:o.photo||'',up:0,who:[...(o.who||[])],name2:o.disp||null,shop:o.shop||''};
  $('box').className='box iebox';paintIE();$('dlg').classList.add('on')}
-function paintIE(){const x=IE,cur=x.ic||'none';
+function paintIE(){const x=IE,cur=x.ic||'none',top0=$('box').scrollTop;
  $('box').innerHTML=`<h2>${x.isNew?'アイテムを追加':'アイテムを編集'}</h2>
  <div class="iehd"><span class="iepv">${x.photo?`<img class="sph" src="${BLOB(x.photo)}" alt="">`:x.ic&&x.ic!=='none'?`<svg class="si"><use href="#s-${esc(x.ic)}"/></svg>`:fallbackIco(x.name)}</span>
  <textarea class="inp ienm2" id="ieNm" maxlength="60" rows="2" placeholder="アイテム名（改行できます）">${esc(x.name)}</textarea></div>
  <span class="jp">お店のタグ（リストを作ると自動でできます・カードの右上に出ます）</span><div class="ietags">${Object.values(S.slists||{}).filter(l=>!l.virtual).sort((a,b)=>a.created-b.created).map(l=>`<button class="ietag" data-ietag="L:${esc(l.id)}" aria-pressed="${x.shop==='L:'+l.id}" style="background:${listCol(l)}">${esc(l.name)}</button>`).join('')}${[...new Set([...allTags(),...(x.shop&&!x.shop.startsWith('L:')?[x.shop]:[])])].map(t=>`<button class="ietag" data-ietag="${esc(t)}" aria-pressed="${t===x.shop}" style="background:${tagCol(t)}">${esc(t)}</button>`).join('')}${x.tagNew?`<input class="inp ietagin" id="ieShop" maxlength="20" placeholder="新しいタグ">`:`<button class="ietag add" data-ietagadd>＋ 新しいタグ</button>`}</div>
- ${ASSETS?`<span class="jp">商品写真</span><div class="ieph"><button class="pill pri" id="iePaste">コピーした写真を貼り付け</button><label class="pill">${ico('img')}写真を選ぶ<input type="file" accept="image/*" id="ieIn" hidden></label>${x.photo?`<button class="pill" data-iephx>外す</button>`:''}${x.up?'<span class="jp">アップロード中…</span>':''}</div>
+ ${ASSETS?`<span class="jp">商品写真</span><div class="ieph"><button class="pill" id="iePaste">コピーした写真を貼り付け</button><label class="pill">${ico('img')}写真を選ぶ<input type="file" accept="image/*" id="ieIn" hidden></label>${x.photo?`<button class="pill" data-iephx>外す</button>`:''}${x.up?'<span class="jp">アップロード中…</span>':''}</div>
  <div class="iepaste" id="iePasteBox" contenteditable="true" inputmode="none">ネットで画像を長押し→「コピー」したら、ここを長押し→「ペースト」でも入れられます（画像のURLもOK）</div>
  ${x.photo?`<span class="jp">写真の大きさ</span><div class="iepz"><input type="range" id="iePz" min="0.6" max="1.6" step="0.05" value="${x.pz}"><span class="iepzv" id="iePzv">${Math.round(x.pz*100)}%</span><div class="iepzprev"><button class="stile hasph" style="--pz:${x.pz}" tabindex="-1"><span class="sem"><img class="sph" src="${BLOB(x.photo)}" alt=""></span><span class="snm">${esc(x.name2!=null?x.name2:x.name)}</span></button></div></div>`:''}`:''}
  <span class="jp">アイコン${x.photo?'（写真があるときは写真を優先して表示）':''}</span>
  <div class="iegrid"><button class="ieic${cur==='none'?' on':''}" data-ieic="none" aria-label="なし">${fallbackIco(x.name)}</button>${SIK.map(k=>`<button class="ieic${cur===k?' on':''}" data-ieic="${k}" aria-label="${k}"><svg class="si"><use href="#s-${k}"/></svg></button>`).join('')}</div>
  <div class="btns">${x.isNew?'':`<button class="pill" id="ieArc">アーカイブ</button>${x.def?'':`<button class="pill danger" id="ieDel">削除</button>`}`}<span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">${x.isNew?'追加':'保存'}</button></div>`;
+ $('box').scrollTop=top0;
  $('dNo').onclick=()=>{$('dlg').classList.remove('on');IE=null};
- const nm=$('ieNm');if(nm)nm.oninput=()=>{x.name2=nm.value};{const sp=$('ieShop');if(sp){sp.oninput=()=>{x.shop=sp.value};setTimeout(()=>sp.focus(),20)}}
+ const nm=$('ieNm');if(nm)nm.oninput=()=>{x.name2=nm.value;const pn=$('box').querySelector('.iepzprev .snm');if(pn)pn.textContent=nm.value};{const sp=$('ieShop');if(sp){sp.oninput=()=>{x.shop=sp.value};setTimeout(()=>sp.focus(),20)}}
  $('box').querySelectorAll('[data-ietag]').forEach(b=>b.onclick=()=>{const t=b.dataset.ietag;x.shop=x.shop===t?'':t;x.tagNew=false;x.name2=nm?nm.value:null;paintIE()});
  {const ta=$('box').querySelector('[data-ietagadd]');if(ta)ta.onclick=()=>{x.tagNew=true;x.shop='';x.name2=nm?nm.value:null;paintIE()}}if(nm&&x.name2!=null)nm.value=x.name2;
  $('box').querySelectorAll('[data-ieic]').forEach(b=>b.onclick=()=>{x.ic=b.dataset.ieic;x.name2=nm?nm.value:null;paintIE()});
@@ -1301,11 +1304,20 @@ function paintIE(){const x=IE,cur=x.ic||'none';
  const px=$('box').querySelector('[data-iephx]');if(px)px.onclick=()=>{x.photo='';paintIE()};
  const upBlob=async b0=>{x.name2=nm?nm.value:null;x.up=1;paintIE();try{const b=await shrink(b0,700,.85);const r=await ASSETS.upload(b);if(r&&r.id)x.photo=String(r.id)}catch(e){toast('Upload failed','写真を保存できませんでした')}x.up=0;if(IE===x)paintIE()};
  const useText=t=>{t=(t||'').trim();const m=t.match(/https?:\/\/\S+/);if(m){x.name2=nm?nm.value:null;x.photo=m[0];paintIE();return true}return false};
- {const pb=$('iePaste');if(pb)pb.onclick=async()=>{try{if(navigator.clipboard&&navigator.clipboard.read){const its=await navigator.clipboard.read();for(const it of its){const ty=it.types.find(t=>t.startsWith('image/'));if(ty){if(!ASSETS){toast('No upload','写真を保存できません');return}await upBlob(await it.getType(ty));return}if(it.types.includes('text/plain')){if(useText(await (await it.getType('text/plain')).text()))return}}}
-   const t=navigator.clipboard&&navigator.clipboard.readText?await navigator.clipboard.readText():'';if(!useText(t))toast('No image','コピーした画像が見つかりませんでした')}catch(e){toast('Paste','下の枠を長押しして「ペースト」してください')}}}
- {const bx=$('iePasteBox');if(bx){bx.addEventListener('paste',ev=>{ev.preventDefault();const cd=ev.clipboardData;if(!cd)return;for(const it of cd.items||[]){if(it.kind==='file'&&it.type.startsWith('image/')){const f=it.getAsFile();if(f&&ASSETS){upBlob(f);return}}}
-   const html=cd.getData('text/html')||'';const im=html.match(/<img[^>]+src=["']([^"']+)["']/i);if(im&&/^https?:/.test(im[1])){x.name2=nm?nm.value:null;x.photo=im[1];paintIE();return}
-   if(!useText(cd.getData('text/plain')))toast('No image','画像が見つかりませんでした')});bx.addEventListener('beforeinput',ev=>{if(ev.inputType!=='insertFromPaste')ev.preventDefault()})}}
+ const useSrc=async u=>{if(/^https?:/i.test(u)){x.name2=nm?nm.value:null;x.photo=u;paintIE();return true}if(/^(data:image\/|blob:|webkit-fake-url:)/i.test(u)){try{await upBlob(await (await fetch(u)).blob());return true}catch(e){}}return false};
+ const imgSrc=h=>{const i=new DOMParser().parseFromString(h||'','text/html').querySelector('img');return i&&i.getAttribute('src')||''};
+ {const pb=$('iePaste');if(pb)pb.onclick=async()=>{const fail=()=>toast('Paste','下の枠を長押しして「ペースト」してください');try{const its=await navigator.clipboard.read();let html='',text='';
+   for(const it of its){const ty=it.types.find(t=>t.startsWith('image/'));if(ty){await upBlob(await it.getType(ty));return}
+    if(!html&&it.types.includes('text/html'))html=await (await it.getType('text/html')).text();
+    if(!text){const tt=['text/uri-list','text/plain'].find(t=>it.types.includes(t));if(tt)text=await (await it.getType(tt)).text()}}
+   const u=imgSrc(html);if(u&&await useSrc(u))return;if(!useText(text))fail()}catch(e){fail()}}}
+ {const bx=$('iePasteBox');if(bx){const msg=bx.textContent;bx.addEventListener('paste',ev=>{const cd=ev.clipboardData;
+   if(cd){const f=[...(cd.files||[])].find(f=>f.type.startsWith('image/'))||[...(cd.items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile())[0];if(f){ev.preventDefault();upBlob(f);return}
+    const u=imgSrc(cd.getData('text/html'));if(/^https?:/i.test(u)){ev.preventDefault();useSrc(u);return}
+    if(useText(cd.getData('text/plain'))){ev.preventDefault();return}}
+   /* iPhoneが中身を渡さないときは、いったん枠に貼らせてから画像を取り出す */
+   setTimeout(async()=>{const i=bx.querySelector('img'),u=i&&i.getAttribute('src')||'';const ok=u&&await useSrc(u);if(!ok){bx.textContent=msg;toast('No image','画像が見つかりませんでした')}},60)});
+  bx.addEventListener('beforeinput',ev=>{if(ev.inputType!=='insertFromPaste')ev.preventDefault()})}}
  {const pz=$('iePz');if(pz)pz.oninput=()=>{x.pz=+pz.value;$('iePzv').textContent=Math.round(x.pz*100)+'%';const pv=$('box').querySelector('.iepzprev .stile');if(pv)pv.style.setProperty('--pz',x.pz)}}
  const fi=$('ieIn');if(fi)fi.onchange=async()=>{const f=fi.files[0];if(!f)return;x.name2=nm?nm.value:null;x.up=1;paintIE();try{const b=await shrink(f,600,.85);const r=await ASSETS.upload(b);if(r&&r.id)x.photo=String(r.id)}catch(e){toast('Upload failed','写真を保存できませんでした')}x.up=0;if(IE===x)paintIE()};
  const del=$('ieDel');if(del)del.onclick=()=>{$('dlg').classList.remove('on');
@@ -1325,12 +1337,19 @@ function paintIE(){const x=IE,cur=x.ic||'none';
   IE=null;if(x.isNew){S.sq='';shopAdd(n,SI_OK(x.ic)?x.ic:'')}else{render();if(ren)toast('名前を変更',`「${n}」にしました`)}};
 }
 function shopNote(id){const x=S.sitems[id];if(!x)return;
- $('box').className='box';$('box').innerHTML=`<h2>${esc(x.name)}</h2><span class="jp">メモ（量やブランドなど）</span><input class="inp" id="sNote" maxlength="60" placeholder="例：2パック、低脂肪"><button class="lnk iel" id="sEd">アイコン・写真を変更</button><div class="btns"><button class="pill l" id="sDel">リストから外す</button><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
+ $('box').className='box';$('box').innerHTML=`<h2>${esc(x.name)}</h2><span class="jp">メモ（量やブランドなど）</span><input class="inp" id="sNote" maxlength="60" placeholder="例：2パック、低脂肪"><button class="lnk iel" id="sEd">編集する</button><div class="btns"><button class="pill l" id="sDel">リストから外す</button><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
  $('dlg').classList.add('on');$('sNote').value=x.note;setTimeout(()=>$('sNote').focus(),30);
  $('dNo').onclick=()=>$('dlg').classList.remove('on');
  $('dOk').onclick=()=>{$('dlg').classList.remove('on');write(x.sc,id,{...S.raw[x.sc][id],note:$('sNote').value.trim().slice(0,60)});render()};
  $('sDel').onclick=()=>{$('dlg').classList.remove('on');for(const y of shopSame(x))write(y.sc,y.id,{...S.raw[y.sc][y.id],need:false,doneAt:0});render()};
  const se=$('sEd');if(se)se.onclick=()=>{$('dlg').classList.remove('on');setTimeout(()=>itemEdit(x.name,false),60)};
+}
+function shopRecent(id){const x=S.sitems[id];if(!x)return;
+ $('box').className='box';$('box').innerHTML=`<h2>${esc(x.name)}</h2><button class="lnk iel" id="sEd">編集する</button><div class="btns"><button class="pill l" id="sDel">最近買ったものから外す</button><button class="pill" id="dNo">キャンセル</button></div>`;
+ $('dlg').classList.add('on');
+ $('dNo').onclick=()=>$('dlg').classList.remove('on');
+ $('sDel').onclick=()=>{$('dlg').classList.remove('on');for(const y of Object.values(S.sitems))if(y.key===x.key&&!y.need&&y.doneAt)write(y.sc,y.id,{...S.raw[y.sc][y.id],doneAt:0});render()};
+ $('sEd').onclick=()=>{$('dlg').classList.remove('on');setTimeout(()=>itemEdit(x.name,false),60)};
 }
 function listEdit(lid){const l=(S.slists||{})[lid];if(!l)return;
  let lc=listCol(l);$('box').className='box';$('box').innerHTML=`<h2>リストを編集</h2><input class="inp" id="sLn" maxlength="40"><span class="jp" style="display:block;margin-top:12px">色</span><div class="lcols">${TPAL.map(c=>`<button class="lcol" data-lc="${c}" style="background:${c}" aria-pressed="${c===lc}"></button>`).join('')}</div><div class="btns"><button class="pill danger" id="sLd">${ico('trash')}削除</button><span style="flex:1"></span><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
@@ -1789,7 +1808,7 @@ $('view').addEventListener('mousedown',e=>{if(e.button===0&&e.target.closest('#c
 document.addEventListener('mousemove',e=>{if(armTo(e.clientX,e.clientY))return;if(mv)moveGhost(e.clientX,e.clientY)});
 document.addEventListener('mouseup',()=>{clearTimeout(lpT);lpT=null;if(armEnd()){lpShown=false;guard=Date.now()+400;return}if(mv){endMove();lpShown=false;guard=Date.now()+400;return}if(lpShown){lpShown=false;guard=Date.now()+400}});
 let sLP=null,sLPdone=0;
-$('view').addEventListener('pointerdown',e=>{if(S.view!=='shop')return;const b=e.target.closest('[data-sbuy]'),a=e.target.closest('[data-sadd]'),sl=e.target.closest('[data-sl]');if(!b&&!a&&!(sl&&sl.dataset.sl!=='all'))return;clearTimeout(sLP);sLP=setTimeout(()=>{sLPdone=Date.now()+700;if(b)shopNote(b.dataset.sbuy);else if(a)itemEdit(a.dataset.sadd,false);else listEdit(sl.dataset.sl)},500)});
+$('view').addEventListener('pointerdown',e=>{if(S.view!=='shop')return;const b=e.target.closest('[data-sbuy]'),a=e.target.closest('[data-sadd]'),sl=e.target.closest('[data-sl]');if(!b&&!a&&!(sl&&sl.dataset.sl!=='all'))return;clearTimeout(sLP);sLP=setTimeout(()=>{sLPdone=Date.now()+700;if(b)shopNote(b.dataset.sbuy);else if(a&&a.dataset.srec)shopRecent(a.dataset.srec);else if(a)itemEdit(a.dataset.sadd,false);else listEdit(sl.dataset.sl)},500)});
 $('view').addEventListener('contextmenu',e=>{if(S.view==='shop'&&e.target.closest('.stile'))e.preventDefault()});
 for(const ev of ['pointerup','pointercancel','pointerleave'])$('view').addEventListener(ev,()=>clearTimeout(sLP));
 function shopFilter(){const q=(S.sq||'').trim();for(const s of document.querySelectorAll('.shop section.scg')){let n=0;for(const t of s.querySelectorAll('[data-sadd]')){const ok=!q||t.dataset.sadd.includes(q);t.hidden=!ok;if(ok)n++}s.hidden=!n}
