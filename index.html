@@ -463,7 +463,7 @@ input::-webkit-date-and-time-value{text-align:left}
 @media(max-width:600px){.stile{--ph:54px}}
 .dc .cband{top:auto!important;bottom:6px}.dc .cmoon{top:auto!important;bottom:1px}
 .bar .b0{gap:2px!important;margin:0!important;justify-content:safe center!important}.bar{row-gap:3px!important}.bar .b0 .evi{margin-left:-1px;margin-right:-1px}
-.shint{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 0}.btns .pill.danger{color:var(--red)}.iel{display:block;margin:10px 0 2px;font-size:12px}.lnk{border:0;background:none;color:var(--ink);font:inherit;font-weight:900;text-decoration:underline;padding:0}
+.shint{font-size:11px;color:var(--muted);text-align:center;margin:14px 0 0}.btns .pill.danger{color:var(--red)}.iel{display:block;margin:10px 0 2px;font-size:12px}.sbig{display:block;width:100%;height:min(46vh,300px);margin:0 0 14px;padding:10px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:zoom-in}.sbig img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}.lnk{border:0;background:none;color:var(--ink);font:inherit;font-weight:900;text-decoration:underline;padding:0}
 .iebox{max-width:420px}.iehd{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.iepv{width:56px;height:56px;border:2px solid var(--line);border-radius:16px;display:grid;place-items:center;background:#fff;flex:none}.iepv .si{width:40px;height:40px}.iepv .sph{width:48px;height:48px;border:0}.ienm{font-size:17px}.iehd .inp{flex:1}
 .ieph{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.ieph .pill{cursor:pointer}
 .iegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:220px;overflow-y:auto;padding:4px 2px;margin:6px 0 4px}.ieic{aspect-ratio:1;border:1.5px solid transparent;border-radius:12px;background:#fff;display:grid;place-items:center;padding:3px}.ieic .si{width:30px;height:30px}.ieic.on{border-color:var(--line);background:var(--side)}
@@ -1336,17 +1336,19 @@ function paintIE(){const x=IE,cur=x.ic||'none',top0=$('box').scrollTop;
   if(ic2||x.photo||sx(n)||disp||shop||BABY.has(n)||(x.pz&&x.pz!==1))sxSave(n,{ic:ic2,photo:x.photo,hide:false,who:[],disp,shop,pz:x.pz||1});
   IE=null;if(x.isNew){S.sq='';shopAdd(n,SI_OK(x.ic)?x.ic:'')}else{render();if(ren)toast('名前を変更',`「${n}」にしました`)}};
 }
+function bigPh(n){const p=(sx(n)||{}).photo,u=BLOB(p);return u?`<button class="sbig" data-bigph="${esc(p)}" aria-label="写真を大きく見る"><img src="${esc(u)}" alt=""></button>`:''}
+function bigPhOn(){const b=$('box').querySelector('[data-bigph]');if(b)b.onclick=()=>openViewer(b.dataset.bigph)}
 function shopNote(id){const x=S.sitems[id];if(!x)return;
- $('box').className='box';$('box').innerHTML=`<h2>${esc(x.name)}</h2><span class="jp">メモ（量やブランドなど）</span><input class="inp" id="sNote" maxlength="60" placeholder="例：2パック、低脂肪"><button class="lnk iel" id="sEd">編集する</button><div class="btns"><button class="pill l" id="sDel">リストから外す</button><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
- $('dlg').classList.add('on');$('sNote').value=x.note;setTimeout(()=>$('sNote').focus(),30);
+ $('box').className='box';$('box').innerHTML=`${bigPh(x.name)}<h2>${esc(x.name)}</h2><span class="jp">メモ（量やブランドなど）</span><input class="inp" id="sNote" maxlength="60" placeholder="例：2パック、低脂肪"><button class="lnk iel" id="sEd">編集する</button><div class="btns"><button class="pill l" id="sDel">リストから外す</button><button class="pill" id="dNo">キャンセル</button><button class="pill pri" id="dOk">保存</button></div>`;
+ $('dlg').classList.add('on');bigPhOn();$('sNote').value=x.note;setTimeout(()=>$('sNote').focus(),30);
  $('dNo').onclick=()=>$('dlg').classList.remove('on');
  $('dOk').onclick=()=>{$('dlg').classList.remove('on');write(x.sc,id,{...S.raw[x.sc][id],note:$('sNote').value.trim().slice(0,60)});render()};
  $('sDel').onclick=()=>{$('dlg').classList.remove('on');for(const y of shopSame(x))write(y.sc,y.id,{...S.raw[y.sc][y.id],need:false,doneAt:0});render()};
  const se=$('sEd');if(se)se.onclick=()=>{$('dlg').classList.remove('on');setTimeout(()=>itemEdit(x.name,false),60)};
 }
 function shopRecent(id){const x=S.sitems[id];if(!x)return;
- $('box').className='box';$('box').innerHTML=`<h2>${esc(x.name)}</h2><button class="lnk iel" id="sEd">編集する</button><div class="btns"><button class="pill l" id="sDel">最近買ったものから外す</button><button class="pill" id="dNo">キャンセル</button></div>`;
- $('dlg').classList.add('on');
+ $('box').className='box';$('box').innerHTML=`${bigPh(x.name)}<h2>${esc(x.name)}</h2><button class="lnk iel" id="sEd">編集する</button><div class="btns"><button class="pill l" id="sDel">最近買ったものから外す</button><button class="pill" id="dNo">キャンセル</button></div>`;
+ $('dlg').classList.add('on');bigPhOn();
  $('dNo').onclick=()=>$('dlg').classList.remove('on');
  $('sDel').onclick=()=>{$('dlg').classList.remove('on');for(const y of Object.values(S.sitems))if(y.key===x.key&&!y.need&&y.doneAt)write(y.sc,y.id,{...S.raw[y.sc][y.id],doneAt:0});render()};
  $('sEd').onclick=()=>{$('dlg').classList.remove('on');setTimeout(()=>itemEdit(x.name,false),60)};
